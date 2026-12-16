@@ -8,9 +8,16 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.next
+out
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+apps/api/bin
+apps/api/obj
 
 # Editor directories and files
 .vscode/*
@@ -20,5 +27,4 @@ dist-ssr
 *.suo
 *.ntvs*
 *.njsproj
-*.sln
 *.sw?

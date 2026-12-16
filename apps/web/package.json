@@ -1,0 +1,11 @@
+{
+  "name": "@personalwebsite/web",
+  "private": true,
+  "scripts": {"dev":"next dev --hostname 0.0.0.0","build":"next build","start":"next start --hostname 0.0.0.0","lint":"eslint ."},
+  "dependencies": {
+    "@emotion/cache":"^11.14.0","@emotion/react":"^11.14.0","@emotion/styled":"^11.14.0",
+    "@mui/icons-material":"^7.3.0","@mui/material":"^7.3.0","@mui/material-nextjs":"^7.3.0",
+    "better-auth":"^1.4.0","next":"^16.1.0","pg":"^8.16.0","react":"^19.2.0","react-dom":"^19.2.0"
+  },
+  "devDependencies":{"@types/node":"^24.10.0","@types/pg":"^8.15.0","@types/react":"^19.2.0","@types/react-dom":"^19.2.0","eslint":"^9.39.0","eslint-config-next":"^16.1.0","jiti":"^2.4.2","typescript":"^5.9.3"}
+}

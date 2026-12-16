@@ -1,191 +1,49 @@
-# Personal Portfolio Website
+# Seth Conner — Personal Website
 
-## Overview
+Personal portfolio built as a Bun workspace monorepo with a Next.js App Router and MUI frontend, a C# ASP.NET Core API, Better Auth, and PostgreSQL.
 
-This repository contains the source code for my personal website. The site functions as both a professional portfolio for my computer science work and a place to present my writing as an author.
+## Applications
 
-The site is divided into two primary sections:
+- `apps/web` — public portfolio and writing pages, admin sign-in, and Better Auth routes.
+- `apps/api` — read-only project and writing endpoints, using entities, DTOs, services, and controllers.
 
-1. Computer Science Portfolio
-2. Author & Writing
+The current public pages are `/`, `/author`, `/about`, and `/now`. Public content remains static during this phase. `/admin` is a private placeholder for later site tools; public registration is disabled.
 
-The goal of this project is to create a clean, professional hub where visitors can explore my technical work while also seeing the creative projects I produce outside of programming.
+## Local development
 
----
+Install Bun 1.4+, the .NET 10 SDK, and Docker Compose. Copy `.env.example` to `.env`, replace the sample secrets, then install the frontend dependencies and start PostgreSQL:
 
-# Site Structure
+```sh
+bun install
+docker compose up -d database
+```
 
-The website is organized into two main sections.
+Run the frontend from the repository root with `bun run dev` (http://localhost:3000). Open `PersonalWebsite.sln` in Rider and run the `PersonalWebsite.Api` profile (http://localhost:8080). Connect DataGrip to PostgreSQL at `localhost:5432`.
 
----
+The API can also be started from a terminal with `bun api`. Use `docker compose up --build` when you want to run all three services in containers.
 
-# 1. Computer Science Portfolio
+## Authentication setup
 
-This section highlights my work as a computer science student and developer.
+Better Auth stores accounts and sessions in PostgreSQL. Start the stack, load the local environment into your shell, then apply the Better Auth schema and create the initial administrator. Keep the password in `DATABASE_URL` in sync with `POSTGRES_PASSWORD`.
 
-At the top of the page there will be a downloadable resume button so visitors can quickly access my resume.
+```sh
+set -a; source .env; set +a
+bun run auth:migrate
+bun run auth:create-admin --email admin@example.com --name "Site Admin"
+```
 
-This section focuses on software development, programming projects, and technical experimentation.
+The CLI prompts for the initial password. There is no public sign-up page or endpoint.
 
-## Features
+Set `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` (at least 32 random characters), and `BETTER_AUTH_TRUSTED_ORIGINS` for the deployed origin. Do not use the development defaults in a deployed environment.
 
-- Resume download button at the top of the page
-- Project showcase with descriptions
-- Links to GitHub repositories
-- Technologies used for each project
-- Screenshots or demos where applicable
+## API
 
-## Example Layout
+- `GET /health` — service health.
+- `GET /api/projects` — project DTOs.
+- `GET /api/writing` — writing DTOs.
 
-Header  
-Name + Introduction  
-Resume Download Button  
+These read endpoints use in-memory seed data and are not yet the source of the public page content.
 
-Projects Section  
-Project Cards  
-- Project Title  
-- Description  
-- Technologies Used  
-- GitHub Link  
+## Deployment direction
 
-## Checklist
-
-- [x] Create hero section for CS portfolio
-- [x] Add resume download button
-- [x] Upload resume PDF
-- [x] Add project showcase section
-- [x] Create project cards
-- [x] Write descriptions for each project
-- [x] Link GitHub repositories
-- [x] Add screenshots or visuals
-- [x] Ensure responsive layout
-
-## Benchmarks
-
-✔ Resume is downloadable within one click  
-✔ At least 3–5 strong projects displayed  
-✔ Each project clearly explains the problem and solution  
-
----
-
-# 2. Author & Writing Section
-
-This section presents my work as a writer. It highlights creative writing projects, books, and other storytelling work.
-
-This section exists separately from the CS portfolio to give creative work its own space while still being part of the same personal website.
-
-## Features
-
-- Author introduction
-- Writing portfolio
-- Book or story listings
-- Descriptions or summaries
-- Excerpts or previews
-- Links to full works if available
-
-## Example Layout
-
-Author Introduction  
-
-Writing Portfolio  
-- Book / Story Title  
-- Description  
-- Excerpt or Preview  
-- Link to Read More  
-
-## Checklist
-
-- [x] Write author introduction
-- [x] Create writing portfolio section
-- [x] Add book or story entries
-- [x] Add descriptions or summaries
-- [x] Include excerpts where appropriate
-- [x] Add links to full works if available
-- [x] Design layout for readability
-
-## Benchmarks
-
-✔ Writing is easy to browse and read  
-✔ Each work has a clear description  
-✔ Author identity is clearly presented  
-
----
-
-# Technical Implementation
-
-The site is designed as a lightweight static website to keep it fast and easy to maintain.
-
-## Technologies
-
-- HTML
-- CSS
-- JavaScript
-
-This allows the site to load quickly and be hosted easily on static hosting platforms.
-
-## Project Structure
-
-personalwebsite/
-
-index.html  
-cs.html  
-author.html  
-
-css/  
-styles.css  
-
-js/  
-main.js  
-
-assets/  
-images/  
-writing/  
-resume.pdf  
-
-## Checklist
-
-- [x] Create main HTML pages
-- [x] Build navigation between sections
-- [x] Implement responsive design
-- [x] Organize assets and project files
-- [x] Optimize layout for readability
-- [x] Test across browsers and devices
-
-## Benchmarks
-
-✔ Pages load quickly  
-✔ Navigation between sections is intuitive  
-✔ Layout works on both desktop and mobile  
-
----
-
-# Deployment
-
-The website will be hosted publicly so it can be used as a portfolio and personal hub.
-
-## Checklist
-
-- [x] Push repository to GitHub
-- [x] Configure hosting (GitHub Pages or similar)
-- [x] Verify website deployment
-- [x] Test all links and downloads
-
-## Benchmarks
-
-✔ Site accessible through a public URL  
-✔ Resume downloads correctly  
-✔ No broken links  
-
----
-
-# Future Improvements
-
-- [ ] Add blog posts about software projects
-- [x] Add deeper project writeups
-- [x] Expand writing portfolio
-- [x] Improve UI/UX design
-- [x] Add additional projects and written works over time
-
----
-
-This website is an ongoing project and will continue to evolve as new software projects and writing are created.# personalwebsite
+The web and API services build as Docker images and can be deployed to AWS container hosting. PostgreSQL is externalized through `DATABASE_URL`, and the Next.js app uses standalone output. Configure a custom domain, TLS, production secrets, database backups, and API CORS origins in the AWS environment. Infrastructure-as-code and the production launch workflow are future work.
